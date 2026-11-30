@@ -25,6 +25,12 @@ public class engine : MonoBehaviour
     int cntYou;
     int cntCom;
 
+    public int winScore = 3;          // points needed to win
+    public GameObject endPanel;       // panel with final text + Restart button
+    public TMP_Text txtFinal;         // "YOU WIN" / "YOU LOSE" text
+    public Button btnRestart;         // your existing restart button
+    bool gameOver;
+
 
     // STEP 2 - Find UI objects
     // Find the saved scene objects and set the opening message.
@@ -58,6 +64,10 @@ public class engine : MonoBehaviour
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(() => OnButtonClick(choice));
         }
+
+        endPanel.SetActive(false);
+        btnRestart.onClick.RemoveAllListeners();
+        btnRestart.onClick.AddListener(RestartGame);
     }
 
 
@@ -73,6 +83,15 @@ public class engine : MonoBehaviour
         }
 
         InitGame();
+    }
+
+    public void OnButtonClick(GameObject buttonObject)
+    {
+        if (gameOver) return;   // <-- add this line
+        Debug.Log(buttonObject.name + " clicked.");
+        int you = GetChoice(buttonObject.name);
+        if (you != 0)
+            CheckResult(you);
     }
 
 
@@ -101,14 +120,7 @@ public class engine : MonoBehaviour
     //     int.Parse("2")             -> 2           (now a number we can calculate with)
     //     CheckResult(2)             -> send it to Step 6
     //
-    //   The saved scene uses rock, paper, and scissor btn without a number.
-    public void OnButtonClick(GameObject buttonObject)
-    {
-        Debug.Log(buttonObject.name + " clicked.");
-        int you = GetChoice(buttonObject.name);
-        if (you != 0)
-            CheckResult(you);
-    }
+
 
     int GetChoice(string buttonName)
     {
@@ -166,6 +178,7 @@ public class engine : MonoBehaviour
         }
 
         SetResult(yourResult, comResult);
+        CheckGameOver();
     }
 
 
@@ -197,6 +210,31 @@ public class engine : MonoBehaviour
         imgCom.transform.localScale = new Vector3(-1, 1, 1);
         txtYou.text = cntYou.ToString();
         txtCom.text = cntCom.ToString();
+    }
+
+    void CheckGameOver()
+    {
+        if (cntYou >= winScore)
+            EndGame("YOU WIN THE GAME!");
+        else if (cntCom >= winScore)
+            EndGame("YOU LOSE!");
+    }
+
+    void EndGame(string message)
+    {
+        gameOver = true;
+        txtFinal.text = message;
+        endPanel.SetActive(true);
+    }
+
+    public void RestartGame()
+    {
+        cntYou = 0;
+        cntCom = 0;
+        gameOver = false;
+        endPanel.SetActive(false);
+        SetResult(4, 4);
+        txtResult.text = "Select the button below";
     }
 
 
